@@ -61,7 +61,7 @@ Business Suite has no single uninstaller, so this is done by hand. The order mat
 Keep these until you are sure you will never need the records:
 
 - `Central Storage Backups` in your user folder, which holds every archive.
-- `.barta-sales` and `.workflow` in your user folder, which hold Sales and Workflow data.
+- `.sales` and `.workflow` in your user folder, which hold Sales and Workflow data. An older Sales folder has a longer name that ends in `-sales`.
 - `.maintenance-desk` and `Business Suite Data\Safety` and `Business Suite Data\Training` in your user folder. Check any custom home folders before retiring the PC.
 - The shared data folder, if you set one up.
 
