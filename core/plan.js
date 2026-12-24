@@ -54,6 +54,8 @@ function plan({items,capacity,forecast,orders,strategy,approved,policy={},calend
     visiting.delete(name); seen.add(name); sorted.unshift(item);
   }
   for(const name of roots.keys()) visit(name);
+  // Kept only for its stock or history. It is checked like the rest but nothing plans it.
+  for(const i of items)if(i.spare)visit(i.name);
   if(seen.size!==items.length) throw Error("Connect every item to a finished product.");
   const schedules=[...roots.values()];
   const hold=schedules.every(p=>p.hold);

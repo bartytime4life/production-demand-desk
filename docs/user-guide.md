@@ -6,7 +6,7 @@ How to use each part of the desk. New here? Start with your first product, then 
 
 1. Under **Start a business desk**, enter the business, the product, its unit and where it is made. Choose enough planning weeks to cover your longest supplier lead time plus the build. Twelve is the default.
 2. In **Settings → Bill of materials**, add each purchased part with the quantity one product uses, its cost and its lead time in weeks.
-3. In **Item policies**, set the minutes and weeks it takes to build the product, and any safety stock. An item can be renamed or removed here until it has stock, orders or sales. After that it stays, so its history keeps its name.
+3. In **Item policies**, set the minutes and weeks it takes to build the product, and any safety stock. An item can be renamed or removed here until it has stock, orders or sales. After that it stays, so its history keeps its name. If you stop using such a part, set it to zero on every bill of materials. The desk then marks it **Not used** and leaves it out of the plan, and you can still count its stock down or add it back.
 4. In **Weekly capacity**, set the minutes your work center has each week. In **Financials**, set the hourly labor cost and the purchasing budget.
 5. In **Product settings**, enter the units you expect to sell each week.
 6. In **Inventory**, count what you have and post each amount in with the reason `Opening balance`.

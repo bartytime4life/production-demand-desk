@@ -263,6 +263,7 @@ function start(file,port,token,options={}){
       shipping.refresh();
       if(["create","tracking","purchase","supplier","supplierAccess"].includes(action.type))connectors.wake();
       if(action.type==="supplierAccess"||action.type==="supplier")sharing.enqueue(id,action.name);
+      if(action.type==="purchase"&&!old.suppliers.includes(action.supplier))sharing.enqueue(id,action.supplier);
       reply(200,{version:(row?.version??0)+1});
     }catch(e){
       // A request that was already running when the pause began.

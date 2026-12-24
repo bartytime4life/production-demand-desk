@@ -68,9 +68,27 @@ const Ops = (() => {
     }
     return false;
   }
+  // Every item reached from these through the bills of materials, themselves included.
+  function reach(items,names){
+    const index=new Map(items.map(i=>[i.name,i])),found=new Set(names);
+    for(const name of found)for(const part of Object.keys(index.get(name)?.parts??{}))found.add(part);
+    return found;
+  }
+  // Items that no product uses any more. They stay for their stock or history, outside the plan.
+  function spares(c){
+    const used=reach(c.items,c.products.map(p=>p.name));
+    return new Set(c.items.map(i=>i.name).filter(name=>!used.has(name)));
+  }
   // A shared component can still be made or bought for another approved product.
   function approvedFor(c,name){
     return c.products.some(p=>(p.strategy!=="ETO"||p.approved)&&uses(c,p.name,name));
+  }
+  function inUse(c,name){
+    check(!spares(c).has(name),name+" is not used by any product. Add it to a bill of materials in Settings first.");
+  }
+  function needed(c,name){
+    inUse(c,name);
+    check(approvedFor(c,name),"Engineering approval pending");
   }
   // An item with any of these keeps its name and stays on the desk. Orders in Purchasing Manager
   // count toward the desk's budget. Stock there is not the desk's to lose.
@@ -84,13 +102,16 @@ const Ops = (() => {
       items:c.items.map(i=>({...i,name:name(i.name),...i.parts&&{parts:Object.fromEntries(Object.entries(i.parts).map(([k,n])=>[name(k),n]))}})),
       ...c.calendars&&{calendars:c.calendars.map(v=>v.transitions?{...v,transitions:v.transitions.map(t=>({...t,from:name(t.from),to:name(t.to)}))}:v)}};
   }
-  // Removing a product also removes the parts that only it used.
+  // Removing an item also removes the parts that only it used, except those with anything recorded.
   function removeItem(d,gone){
     const c=d.config,products=c.products.filter(p=>p.name!==gone);
     check(products.length,"Keep at least one product. Rename this one, or add its replacement first.");
     const items=c.items.filter(i=>i.name!==gone).map(i=>i.parts?{...i,parts:Object.fromEntries(Object.entries(i.parts).filter(([k])=>k!==gone))}:i);
-    const kept=items.filter(i=>products.some(p=>uses({items},p.name,i.name))),names=new Set(kept.map(i=>i.name));
-    for(const i of c.items)check(names.has(i.name)||!recorded(d,i.name),i.name+" has stock, orders or sales recorded, so it stays on the desk.");
+    check(!recorded(d,gone),gone+" has stock, orders or sales recorded, so it stays on the desk.");
+    const under=reach(c.items,[gone]),before=spares(c);
+    const names=reach(items,[...products.map(p=>p.name),
+      ...items.map(i=>i.name).filter(name=>recorded(d,name)||before.has(name)&&!under.has(name))]);
+    const kept=items.filter(i=>names.has(i.name));
     return {...c,products,items:kept,
       ...c.calendars&&{calendars:c.calendars.map(v=>v.transitions?{...v,transitions:v.transitions.filter(t=>names.has(t.from)&&names.has(t.to))}:v)}};
   }
@@ -106,6 +127,8 @@ const Ops = (() => {
   }
   function create(config){
     const d={config:structuredClone(normalize(config)),locations:["Main"],moves:[],suppliers:[],purchases:[],sales:[]};
+    const [loose]=spares(d.config);
+    check(loose===undefined,"Connect every item to a finished product. Nothing uses "+loose+".");
     return number(d,analyze(d));
   }
   // Purchase orders in these states are on their way. Earlier states still need approval.
@@ -153,7 +176,7 @@ const Ops = (() => {
     // on every change, so a need that returns to the same week keeps its number.
     d.requirements??=[];
     const rows=new Map(x.result.rows.filter(r=>!r.make).map(r=>[key(r.name,r.week),r]));
-    const blocked=new Map(),carried=new Map();
+    const blocked=new Map(),carried=new Map(),loose=spares(d.config);
     for(const m of d.requirements){
       const k=key(m.item,m.week),r=rows.get(k);
       if(r?.net){
@@ -163,7 +186,7 @@ const Ops = (() => {
         blocked.set(k,m);
       }else if(m.status==="open"){
         // Stock and open purchase orders now meet the need, or the need itself is gone.
-        m.status=r?.qty||items.find(i=>i.name===m.item)?.safety?"covered":"cancelled";
+        m.status=r?.qty||!loose.has(m.item)&&items.find(i=>i.name===m.item)?.safety?"covered":"cancelled";
       }
     }
     for(const [k,r] of rows){
@@ -309,7 +332,8 @@ const Ops = (() => {
       p.short=Math.max(0,p.needed-p.available);
       if(!p.shared)localLimit=Math.min(localLimit??Infinity,Math.floor(p.available/p.per));
     }
-    return {hold:!approvedFor(c,name),localLimit,parts:[...parts.values()]};
+    const spare=spares(c).has(name);
+    return {...spare&&{spare},hold:!spare&&!approvedFor(c,name),localLimit,parts:[...parts.values()]};
   }
   function change(original,a){
     const d=structuredClone(upgrade(original)), c=d.config=normalize(d.config);
@@ -325,6 +349,7 @@ const Ops = (() => {
     switch(a.type){
       case "lock":{
         check(item?.center,"Choose a made item");
+        inUse(c,item.name);
         const shift=c.calendars?.find(v=>v.center===item.center)?.shifts?.find(v=>v.name===a.shift);
         (d.locks??=[]).push({id:label(a.id),item:item.name,center:item.center,shift:label(a.shift),
           start:week(a.start),finish:a.start+item.lead,qty:num(a.qty,1),at:a.at||undefined,
@@ -347,6 +372,13 @@ const Ops = (() => {
             c.products.every(p=>!used(p.name)||next.products.some(q=>p.name===q.name&&p.unit===q.unit&&p.stocked===q.stocked)),
             "Preserve recorded products, items, units, fulfillment type and currency.");
         }
+        // A part can leave its last bill of materials once something is recorded for it. Its own parts stay with it.
+        const before=spares(c),loose=spares(next);
+        const kept=reach(next.items,[...loose].filter(name=>before.has(name)||c.items.some(i=>i.name===name)&&recorded(d,name)));
+        for(const name of loose)check(kept.has(name),"Connect every item to a finished product. Nothing uses "+name+
+          ". To take it off the desk, use Remove under Item policies.");
+        const lock=d.locks?.find(l=>loose.has(l.item));
+        check(!lock,"Unlock "+lock?.id+" before taking "+lock?.item+" off its last bill of materials.");
         if(next.horizon<c.horizon)resize(c,next.horizon);
         for(const po of d.purchases)if(po.arrivalMinute!=null){
           po.due=clockFor(next).locate(po.arrivalMinute).week;
@@ -396,8 +428,8 @@ const Ops = (() => {
       }
       // Finished output goes in and its parts come out together, or nothing is posted.
       case "build":{
-        const {hold,parts}=buildPreview(d,a);
-        check(!hold,"Engineering approval pending");
+        const {parts}=buildPreview(d,a);
+        needed(c,item.name);
         const reason="Built "+a.qty+" "+item.name;
         for(const p of parts)if(!p.shared)move(p.name,-p.needed,a.location,reason);
         move(item.name,a.qty,a.location,reason);
@@ -472,11 +504,14 @@ const Ops = (() => {
         break;
       }
       case "purchase":
-        check(item&&!item.center&&d.suppliers.includes(a.supplier),"Choose a purchased item and supplier");
+        const vendor=d.shared?.vendors?.some(v=>v.name===a.supplier);
+        check(item&&!item.center&&(vendor||d.suppliers.includes(a.supplier)),"Choose a purchased item and supplier");
         own(item.name);
         week(a.placed);
         if(!a.arrival)check(a.placed<=week(a.due),"Delivery cannot precede placement");
-        check(approvedFor(c,item.name),"Engineering approval pending");
+        needed(c,item.name);
+        // A vendor from Purchasing Manager joins the desk's suppliers with its first order.
+        if(!d.suppliers.includes(a.supplier))d.suppliers.push(label(a.supplier));
         d.purchases.push({id:d.purchases.length+1,item:a.item,supplier:a.supplier,placed:a.placed,due:a.due,
           qty:num(a.qty,1),price:num(a.price),received:0,cancelled:false});
         setArrival(d.purchases.at(-1),a,c);
@@ -720,6 +755,7 @@ const Ops = (() => {
     const sharedOrders=c.items.flatMap(i=>linked(d,i)?.orders??[]);
     const isLinked=new Set(c.items.filter(i=>linked(d,i)).map(i=>i.name));
     const purchases=d.purchases.filter(p=>!isLinked.has(p.item));
+    const loose=spares(c);
     const items=c.items.map(i=>{
       label(i.name);
       check(!("stock" in i||"receipts" in i),"Use inventory movements and purchase orders for supply");
@@ -745,7 +781,7 @@ const Ops = (() => {
           if(p.arrivalMinute!=null&&p.due>=current)arrivals.push({...clock.locate(p.arrivalMinute),qty:open(p)});
         }
       }
-      return {...i,stock:shared?shared.stock:balance(d,i.name),receipts,arrivals,tracked};
+      return {...i,stock:shared?shared.stock:balance(d,i.name),receipts,arrivals,tracked,...loose.has(i.name)&&{spare:true}};
     });
     const input={items,capacity:c.capacity,horizon,policy:c.policy??{},products:stats.map(s=>s.input),
       calendars:c.calendars??[],locks:d.locks??[],timeZone:c.timeZone,weekStart:c.weekStart,currentWeek:current};
@@ -758,6 +794,8 @@ const Ops = (() => {
         i.minutes*c.rate/60+sum(Object.entries(i.parts??{}).map(([key,n])=>n*cost(items.find(j=>j.name===key)))));
       return costs.get(i.name);
     }
+    // Stock of an item no product uses still counts toward inventory value.
+    items.forEach(cost);
     for(const product of stats){
       product.standard=cost(items.find(i=>i.name===product.name));
       product.margin=product.revenue-product.standard*sum(product.sold);
@@ -778,7 +816,7 @@ const Ops = (() => {
       const sample=xs.slice(0,c.observed), mean=sum(sample)/sample.length;
       return sum(sample.map(x=>(x-mean)**2))/sample.length;
     };
-    const signals=items.filter(i=>!i.center).map(i=>{
+    const signals=items.filter(i=>!i.center&&!i.spare).map(i=>{
       // Scale sales into component units through every path in the BOM.
       const memo=new Map();
       function usage(node){
@@ -799,7 +837,7 @@ const Ops = (() => {
     return {input,result,stats,signals,revenue,margin,inventory,committed,outstanding,proposals,labor,overtimeMinutes,
       budgetLeft:c.budget-committed-proposals};
   }
-  return {inbound,linked,recorded,renameItem,removeItem,create,change,upgrade,openDesk,analyze,balance,buildPreview,normalize,resize,supplierDrive,saleUnits,salesOrder,receiptName,returnSources,validReturnLines};
+  return {inbound,linked,recorded,renameItem,removeItem,spares,create,change,upgrade,openDesk,analyze,balance,buildPreview,normalize,resize,supplierDrive,saleUnits,salesOrder,receiptName,returnSources,validReturnLines};
 })();
 // A previous version could acknowledge a line even with no manual units.
 // Keep its record for review, but don't tell Shipping that it was fulfilled.

@@ -477,11 +477,13 @@ function buildForm(made){
 function inventory(){
   sharedWarning();
   const a=card("Stock by location","All locations contribute to planning. Use Record a build for finished work, and Stock movement for counts and other changes.");
-  table(a,["Item","Item ID",...d.locations,"Total","Safety"],x.input.items.map(i=>[i.name,i.id,...d.locations.map(l=>shared(i.name)?"—":Ops.balance(d,i.name,l)),i.stock,i.safety??0]));
+  table(a,["Item","Item ID",...d.locations,"Total","Safety"],x.input.items.map(i=>[i.name+(i.spare?" · Not used":""),i.id,...d.locations.map(l=>shared(i.name)?"—":Ops.balance(d,i.name,l)),i.stock,i.safety??0]));
   if(c.items.some(i=>shared(i.name)))node(a,"p","A dash means the stock is kept in Purchasing Manager. Its total is what is free to use there.");
+  if(x.input.items.some(i=>i.spare))node(a,"p","Not used means no product has the item on its bill of materials. Its stock counts toward inventory value but the plan leaves it out.");
   form(a,{name:["Warehouse or location"]},"Add location",v=>save({...v,type:"location"}));
   const fields={item:["Item",c.items.filter(i=>!shared(i.name)).map(i=>i.name)],location:["Location",d.locations],qty:["Units","number",1]};
-  const made=c.items.filter(i=>i.center&&c.products.find(p=>p.name===i.name)?.stocked!==false);
+  const unused=Ops.spares(c);
+  const made=c.items.filter(i=>i.center&&!unused.has(i.name)&&c.products.find(p=>p.name===i.name)?.stocked!==false);
   if(made.length)buildForm(made);
   form(card("Stock movement"),{...fields,direction:["Direction",["in","out"]],reason:["Reason"]},"Post movement",v=>save({...v,type:"adjust"}));
   if(d.locations.length>1)form(card("Transfer stock"),{...fields,to:["Destination",d.locations,d.locations[1]]},"Transfer",v=>save({...v,type:"transfer"}));
@@ -690,6 +692,10 @@ function suppliers(){
     const entry=d.supplierAccess?.find(e=>e.name===name);
     const panel=node(a,"section","","editorPanel");
     node(panel,"strong",name);
+    if(d.shared?.vendors){
+      const vendor=d.shared.vendors.find(v=>v.name===name);
+      node(panel,"small",vendor?vendor.id+" in Purchasing Manager":"Not an active vendor in Purchasing Manager");
+    }
     const drive=Ops.supplierDrive(d,name);
     const line=node(panel,"p","Checking access…");
     line.id="access"+i;line.setAttribute("role","status");
@@ -711,24 +717,28 @@ function purchasing(){
   const clock=deskClock(c);
   const timing=c.weekStart?{arrival:["Arrival","datetime-local"],arrivalZone:["Arrival zone",null,c.timeZone??"UTC"],
     fold:["Repeated hour",["first","second"]]}:{};
-  const items=c.items.filter(i=>!i.center&&!shared(i.name));
+  const unused=Ops.spares(c);
+  const items=c.items.filter(i=>!i.center&&!shared(i.name)&&!unused.has(i.name));
+  const vendors=(d.shared?.vendors??[]).map(v=>v.name).filter(name=>!d.suppliers.includes(name));
+  const sellers=[...new Set([...d.suppliers,...vendors])];
   sharedWarning();
   purchasingManager();
   suppliers();
-  const b=card("Purchase proposals","Add a supplier and purchased inputs to prepare orders. Early requirements may need expedited delivery.");
+  const b=card("Purchase proposals",d.shared?"Choose a supplier or one of Purchasing Manager's vendors to prepare orders. Early requirements may need expedited delivery.":
+    "Add a supplier and purchased inputs to prepare orders. Early requirements may need expedited delivery.");
   let f;
   const requirement=r=>d.requirements.find(m=>m.item===r.name&&m.week===r.week)?.id??"—";
   table(b,["Requirement","Item ID","Component","Release week","Need week","Units",""],x.result.rows.filter(r=>r.net&&!r.make).map(r=>[
     requirement(r),itemId(r.name),r.name,r.release<now?"Overdue":dated(r.release),r.week<now?"Overdue":dated(r.week),r.net,td=>{
       if(shared(r.name))td.textContent="Order in Purchasing Manager";
-      else if(d.suppliers.length)button(td,"Prepare",()=>{
+      else if(sellers.length)button(td,"Prepare",()=>{
         f.item.value=r.name;f.item.onchange();f.qty.value=r.net;f.due.value=Math.max(now,r.week);f.placed.value=Math.max(now,r.release);
         dirty=true;f.supplier.focus();
       })
     }]));
-  if(items.length&&d.suppliers.length){
+  if(items.length&&sellers.length){
     f=form(card("New purchase order",(c.weekStart?"Optional arrival overrides Due week. The desk converts it to "+c.timeZone+".":"Set a Monday and time zone in Settings to enable exact arrivals.")),
-      {supplier:["Supplier",d.suppliers],item:["Item",items.map(i=>i.name)],placed:["Placed week",weeks,now],due:["Due week",weeks,now],
+      {supplier:["Supplier",sellers],item:["Item",items.map(i=>i.name)],placed:["Placed week",weeks,now],due:["Due week",weeks,now],
       qty:["Units","number",1],price:["Unit cost ("+c.currency+")","money",items[0].cost],...timing,
       ...(online&&c.weekStart?{supplierReference:["Synced CSV reference (optional)"]}:{})},"Record PO",v=>save({...v,placed:+v.placed,due:+v.due,type:"purchase"}));
     if(f.supplierReference)f.supplierReference.required=false;
@@ -1105,7 +1115,7 @@ function settings(){
   const parts=c.items.filter(i=>!c.products.some(q=>q.name===i.name));
   const partFields=Object.fromEntries(parts.map((i,j)=>["part"+j,[i.name+" per unit","number",root.parts?.[i.name]??0]]));
   const bom=v=>Object.fromEntries(parts.map((i,j)=>[i.name,v["part"+j]]).filter(([,qty])=>qty>0));
-  const materials=card("Bill of materials · "+p.name,"Use the same component on multiple products to share inventory and purchasing. A zero removes it here. To take a component off the desk, use Remove under Item policies.");
+  const materials=card("Bill of materials · "+p.name,"Use the same component on multiple products to share inventory and purchasing. A zero removes it here. A component no product uses stays on the desk if it has stock or orders. To take others off, use Remove under Item policies.");
   if(parts.length)form(materials,partFields,"Save materials",v=>update({...c,items:c.items.map(i=>i===root?{...i,parts:bom(v)}:i)}));
   const pick=node(materials,"div");
   fromPurchasing(({items})=>{
@@ -1131,9 +1141,11 @@ function settings(){
       update({...c,products:[...c.products,product],items:[...c.items,item]});
     });
   const supply=card("Item policies","Set lead times and safety levels. For made items, update minutes per unit. An item can be renamed or removed until it has stock, orders or sales. Set each item ID to the matching SKU in Purchasing Manager.");
+  const unused=Ops.spares(c);
   for(const item of c.items){
     const panel=node(supply,"div");
     node(panel,"strong",item.name);
+    if(unused.has(item.name))node(panel,"p","Not used by any product. The plan leaves it out.");
     const locked=Ops.recorded({...d,config:c},item.name);
     const fields={...!locked&&{name:["Item name",null,item.name]},id:["Item ID",null,item.id],lead:["Lead weeks","number",item.lead],safety:["Safety units","number",item.safety??0]};
     if(item.center)fields.minutes=["Minutes per unit","number",item.minutes];

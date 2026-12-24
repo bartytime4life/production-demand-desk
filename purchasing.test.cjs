@@ -281,6 +281,38 @@ test("a part picked by mistake can be removed until Purchasing Manager has order
   assert.throws(()=>Ops.change(d,{type:"config",config:without}),/Preserve recorded/);
 });
 
+test("a vendor from Purchasing Manager can be ordered from without being added first",t=>{
+  const dir=folder(t),put=publisher(dir),read=reader(dir,site);
+  put("item",wheel);put("vendor",vendor,{...vendor,id:"VEN-0002",name:"Gone Ltd",status:"inactive"});
+  const buy=supplier=>({type:"purchase",supplier,item:"Bell",placed:1,due:2,qty:5,price:300});
+  const alone=Ops.create(config);
+  assert.throws(()=>Ops.change(alone,buy(vendor.name)),/Choose a purchased item and supplier/);
+  let d=connect(alone,read());
+  assert.deepEqual(d.shared.vendors,[{id:"VEN-0001",name:"Example Rim Co."}]);
+  assert.deepEqual(d.suppliers,[]);
+  assert.throws(()=>Ops.change(d,buy("Gone Ltd")),/Choose a purchased item and supplier/);
+  d=Ops.change(Ops.change(d,buy(vendor.name)),buy(vendor.name));
+  assert.deepEqual(d.suppliers,["Example Rim Co."]);
+  assert.deepEqual(d.purchases.map(p=>p.supplier),["Example Rim Co.","Example Rim Co."]);
+  // The supplier stays for its orders when the desk goes back to working alone.
+  assert.deepEqual(Ops.change(d,{type:"purchasing",shared:null}).suppliers,["Example Rim Co."]);
+});
+
+test("an order cancelled in Purchasing Manager does not stop an unused part's desk from updating",t=>{
+  const dir=folder(t),put=publisher(dir),read=reader(dir,site);
+  put("item",wheel);put("vendor",vendor);put("stock_balance",stock(5));
+  put("purchase_order",order("PO-0001","issued","2027-01-20",50));
+  let d=connect(Ops.create(config),read());
+  d=Ops.change(d,{type:"config",config:{...d.config,items:d.config.items.map(i=>i.name==="Bike"?{...i,parts:{Bell:1}}:i)}});
+  assert.deepEqual([...Ops.spares(d.config)],["Wheel"]);
+  assert.equal(Ops.analyze(d).committed,50*order("PO-0001","issued","2027-01-20",50).lines[0].price);
+  put("purchase_order",order("PO-0001","cancelled","2027-01-20",50));
+  d=connect(d,read());
+  assert.equal(Ops.recorded(d,"Wheel"),false);
+  assert.equal(Ops.analyze(d).committed,0);
+  assert.deepEqual(Ops.change(d,{type:"config",config:Ops.removeItem(d,"Wheel")}).config.items.map(i=>i.name),["Bike","Bell"]);
+});
+
 test("the connected desk is offered active items and vendors only",async t=>{
   const dir=folder(t),{startPurchasing}=require("./purchasing.cjs");
   fs.writeFileSync(path.join(dir,"site.json"),JSON.stringify(site));

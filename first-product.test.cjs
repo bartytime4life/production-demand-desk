@@ -118,5 +118,59 @@ test("removing an item takes the parts only it used, never recorded ones",()=>{
   assert.deepEqual(names(left),["Screw","Torch"]);
   assert.deepEqual(left.config.calendars[0].transitions,[]);
   assert.ok(left.requirements.filter(m=>m.item==="Shade").every(m=>m.status==="cancelled"));
-  assert.throws(()=>Ops.removeItem(Ops.change(d,stock("Shade",1)),"Lamp"),/Shade has stock/);
+  // A recorded part cannot be removed itself, but it no longer keeps the product that used it.
+  const held=Ops.change(d,stock("Shade",1));
+  assert.throws(()=>Ops.removeItem(held,"Shade"),/Shade has stock/);
+  assert.deepEqual(names(save(held,Ops.removeItem(held,"Lamp"))),["Shade","Screw","Torch"]);
+});
+
+const without=(d,...parts)=>({...d.config,items:d.config.items.map(i=>i.name!=="Lamp"?i:
+  {...i,parts:Object.fromEntries(Object.entries(i.parts).filter(([k])=>!parts.includes(k)))})});
+
+test("a part with stock can leave its last bill of materials",()=>{
+  let d=make({type:"supplier",name:"Store"},stock("Shade",3),
+    {type:"purchase",supplier:"Store",item:"Shade",placed:1,due:2,qty:2,price:425});
+  d=save(d,{...d.config,items:d.config.items.map(i=>i.name==="Shade"?{...i,safety:9}:i)});
+  assert.ok(d.requirements.some(m=>m.item==="Shade"&&m.status==="open"));
+  const before=Ops.analyze(d);
+  d=save(d,without(d,"Shade"));
+  const after=Ops.analyze(d);
+  assert.deepEqual([...Ops.spares(d.config)],["Shade"]);
+  assert.ok(d.requirements.filter(m=>m.item==="Shade").every(m=>m.status==="cancelled"));
+  assert.ok(!after.result.rows.some(r=>r.name==="Shade"));
+  assert.ok(!after.signals.some(s=>s.name==="Shade"));
+  // What was paid for it still counts, and its history can still be finished.
+  assert.equal(after.inventory,before.inventory);
+  assert.equal(after.committed,before.committed);
+  d=Ops.change(d,{type:"receive",id:1,qty:2,location:"Main"});
+  d=Ops.change(d,{...stock("Shade",5),direction:"out"});
+  assert.equal(Ops.balance(d,"Shade"),0);
+  assert.throws(()=>Ops.change(d,{type:"purchase",supplier:"Store",item:"Shade",placed:1,due:2,qty:1,price:1}),/Shade is not used by any product/);
+  // Other settings can still be saved, and the part can come back.
+  d=save(d,{...d.config,budget:5});
+  d=save(d,{...d.config,items:d.config.items.map(i=>i.name==="Lamp"?{...i,parts:{...i.parts,Shade:1}}:i)});
+  assert.equal(Ops.spares(d.config).size,0);
+  assert.ok(d.requirements.some(m=>m.item==="Shade"&&m.status==="open"));
+});
+
+test("an unused subassembly keeps its own parts, and items with no records still need a product",()=>{
+  let d=make(stock("Arm",2));
+  assert.throws(()=>save(d,without(d,"Shade")),/Nothing uses Shade/);
+  assert.throws(()=>save(make(),without(make(),"Arm")),/Nothing uses Arm/);
+  assert.throws(()=>save(d,{...d.config,items:[...d.config.items,{name:"Bolt",lead:1,cost:1}]}),/Nothing uses Bolt/);
+  assert.throws(()=>Ops.create({...config,items:[...config.items,{name:"Bolt",lead:1,cost:1}]}),/Nothing uses Bolt/);
+  d=save(d,without(d,"Arm"));
+  assert.deepEqual([...Ops.spares(d.config)],["Arm","Screw"]);
+  assert.throws(()=>Ops.change(d,{type:"build",item:"Arm",qty:1,location:"Main"}),/Arm is not used by any product/);
+  assert.equal(Ops.analyze(d).inventory,2*(5*3000/60+4*5));
+  assert.throws(()=>save(d,{...d.config,items:d.config.items.map(i=>i.name==="Arm"?{...i,parts:{Arm:1}}:i)}),/Circular/);
+});
+
+test("locked work is unlocked before its item leaves the plan",()=>{
+  const lock={type:"lock",id:"P1",item:"Arm",shift:"Standard",start:1,qty:2};
+  let d=make(stock("Arm",1),lock);
+  assert.throws(()=>save(d,without(d,"Arm")),/Unlock P1 before taking Arm off/);
+  d=Ops.change(d,{type:"unlock",id:"P1"});
+  d=save(d,without(d,"Arm"));
+  assert.throws(()=>Ops.change(d,lock),/Arm is not used by any product/);
 });

@@ -475,6 +475,22 @@ const path=require("node:path");
       await pick.getByRole("button",{name:"Add from Purchasing Manager"}).click();
       await page.getByText("Cost from Purchasing Manager · $12.50").waitFor();
       assert.deepEqual(await page.evaluate(()=>[c.items.at(-1).id,c.items.at(-1).cost,c.items[0].parts["Glass shade"]]),["SHADE-1",1250,2]);
+      // A part with stock can go to zero on its last bill of materials.
+      const used=await page.evaluate(()=>c.items[0].parts.Screw);
+      await page.getByLabel("Screw per unit").first().fill("0");
+      await click("Save materials");
+      await page.getByText("Not used by any product. The plan leaves it out.").waitFor();
+      await click("Inventory");
+      await page.getByRole("cell",{name:"Screw · Not used"}).waitFor();
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
+      await click("Settings");
+      await page.getByLabel("Screw per unit").first().fill(String(used));
+      await click("Save materials");
+      await page.waitForFunction(()=>!Ops.spares(c).size);
+      // The vendor is offered for the desk's own orders without being added.
+      await click("Purchasing");
+      await page.getByLabel("Supplier",{exact:true}).selectOption("Example Glass Co.");
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
       // The purchasing budget follows Ledger once it is chosen.
       await share("ledger","budget",{id:"BUD-0001",status:"active",account:"5000",name:"Cost of goods sold",period_start:"2026-01-01",period_end:"2099-12-31",amount:750000,currency:"USD"});
       await click("Financials");

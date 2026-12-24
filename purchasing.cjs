@@ -157,7 +157,7 @@ function select(records,data,site){
   }
   // A fixed order keeps an unchanged desk from being saved again.
   for(const item of Object.values(items))item.orders.sort((a,b)=>a.due.localeCompare(b.due)||a.id.localeCompare(b.id)||a.line-b.line);
-  return {items:Object.fromEntries(Object.entries(items).sort(([a],[b])=>a<b?-1:1))};
+  return {items:Object.fromEntries(Object.entries(items).sort(([a],[b])=>a<b?-1:1)),vendors:choices(records).vendors};
 }
 
 // What a person can pick from instead of typing it again.

@@ -115,7 +115,7 @@ For every purchased item that matches, its free stock, open orders and cost then
 - Stock movements, orders and receipts for these items are refused in the desk. Record them in Purchasing Manager, including parts used in production.
 - What the desk recorded for them earlier is kept but not counted, so enter any order you still expect in Purchasing Manager. Purchases received there count toward the desk's budget if they were due in Week 1 or later.
 - An item with no cost in Purchasing Manager keeps the cost set in the desk. Lead time and safety stock are always set in the desk.
-- To use another part, choose it under **Settings → Bill of materials → From Purchasing Manager**. Its ID, name and cost are filled in. Under **Purchasing → Suppliers**, the name field suggests Purchasing Manager's vendors.
+- To use another part, choose it under **Settings → Bill of materials → From Purchasing Manager**. Its ID, name and cost are filled in. For a part the desk still orders itself, **New purchase order** lists Purchasing Manager's active vendors, so you do not add them first. A vendor joins the desk's suppliers with its first order. **Purchasing → Suppliers** shows each supplier's vendor number, or says it is not an active vendor there.
 - Finished products, subassemblies and items without a match keep using the desk's own records.
 - Bullwhip is not measured for these items, because the shared files do not say when an order was placed.
 
