@@ -26,7 +26,7 @@ Both guests ran Windows Sandbox x64 with a clean per-user profile. The setup exe
 
 ## Recheck after changing a release
 
-1. Start a clean VM, verify the previous installer and run `BusinessSuiteSetup.exe /quiet`. Confirm the backup and update tasks. Never use an operator’s active profile for removal tests.
+1. Start a clean VM, verify the previous installer and run `BusinessSuiteSetup.ps1 -Quiet`. Confirm the backup and update tasks. Never use an operator’s active profile for removal tests.
 2. Point the [connected apps](connect-apps.md) at a disposable site. Start each shortcut. Give Maintenance temporary credentials and use Ledger online. Record one synthetic desk ID before the upgrade.
 3. From each installed application folder, use its own runtime. Set `SALES_SMOKE_PYTHON` to Accounting’s virtual environment Python. Run `node scripts/suite-smoke.mjs .. --workflow` in Sales, then the suite, network, purchasing and dock smoke scripts in Workflow with the same parent folder. Run `node scripts/check-shipping.mjs "../Shipping & Receiving"` in the desk.
 4. For the three specialist apps run `node --test` from each folder with the installed Node and Python on the guest process path. Set `WORKFLOW_SOURCE` to the Workflow folder and `TEST_CENTRAL=1`. Check skipped counts.

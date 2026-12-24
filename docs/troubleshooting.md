@@ -13,7 +13,7 @@ Find what you see, then try the fix. The log often names the cause. Right-click 
 | The desk page does not open | Choose **Production Demand Desk** in the Start menu. It starts the desk if needed. |
 | The desk is empty after an update or move | Do not enter anything. You are probably looking at a second copy. Find the folder with your `desk.sqlite` and run `setup.cmd` there. |
 | No icon near the clock | Look under the hidden icons arrow. If it is missing, open the desk from the Start menu. |
-| Windows warns about BusinessSuiteSetup.exe | The installer is not signed. Only continue if you downloaded it from [its release page](https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest). |
+| Windows warns about BusinessSuiteSetup.ps1 | The script is not signed. Only continue if you downloaded it from [its release page](https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest). |
 
 ## Saving
 

@@ -81,7 +81,7 @@ The desk works alone. It also shares records with six other apps, so an order en
 
 ![How the apps share records](docs/img/suite.svg)
 
-[Download Business Suite](https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest/download/BusinessSuiteSetup.exe) to install every app together. Then [connect them](docs/connect-apps.md). If you already use the desk on this PC, [read this first](docs/install.md#business-suite).
+[Download the Business Suite setup script](https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest/download/BusinessSuiteSetup.ps1), then right-click it and choose **Run with PowerShell** to install every app together. Then [connect them](docs/connect-apps.md). If you already use the desk on this PC, [read this first](docs/install.md#business-suite).
 
 <a id="orders-from-sales"></a>
 **Coming from Sales?** Read [Orders from Sales](docs/connect-apps.md#orders-from-sales).
