@@ -4,7 +4,7 @@ const {DatabaseSync}=require("node:sqlite");
 const fs=require("node:fs");
 const path=require("node:path");
 const Ops=require("./core/operations.js");
-const assets=["index.html","planning.html","planning.js","profiles.js","operations.html","help.html","desk.js","permissions.js","people.js","desk.css","core/operations.js","core/plan.js","core/level.js","core/calendar.js","core/time.js"];
+const assets=["qwen.js","qwen.css","index.html","planning.html","planning.js","profiles.js","operations.html","help.html","desk.js","permissions.js","people.js","desk.css","core/operations.js","core/plan.js","core/level.js","core/calendar.js","core/time.js"];
 
 function start(file,port,token,options={}){
   const db=new DatabaseSync(file);
@@ -153,6 +153,7 @@ function start(file,port,token,options={}){
         res.writeHead(200,{"Content-Type":({".js":"text/javascript",".html":"text/html",".css":"text/css"})[path.extname(name)]+"; charset=utf-8"});
         return res.end(content);
       }
+      if(route==="/api/qwen")return require("./local-qwen.cjs")(req,res);
       const pos=req.url==="/api/pos",delivery=req.url==="/api/deliveries";
       if(req.method!=="POST"||(!delivery&&!pos&&req.url!=="/api/desks"&&req.url!=="/api/sharing"&&req.url!=="/api/backups"&&req.url!=="/api/outbox"&&req.url!=="/api/permissions/ack"&&req.url!=="/api/session"&&req.url!=="/api/accounts")) return reply(404,"Not found");
       if(delivery&&(!deliveryToken||req.headers.authorization!=="Bearer "+deliveryToken))return reply(401,"Delivery feed disabled or unauthorized");

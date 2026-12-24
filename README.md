@@ -98,3 +98,6 @@ Inside the desk, choose **Help** on any page. For a shift change or PC replaceme
 - Until you [turn on sign-in](docs/administration.md#sign-in-and-the-change-record), anyone who can use the PC can change the desk.
 - It does not send orders to suppliers, take payments or do your accounts.
 - The Business Suite installer is unsigned. Verify the release checksum before running it. See the [Windows Sandbox test report](docs/suite-validation.md) for installation, integration, recovery and removal results.
+
+
+[Ask Qwen locally with Ollama](QWEN.md)
