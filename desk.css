@@ -63,6 +63,10 @@ article{margin:16px 0}
 form{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:12px 0}
 label{display:grid;gap:5px;min-width:0;flex:1 1 130px}
 input,select{font-size:15px;width:100%;min-width:0;font-weight:400;color:#173735}
+/* On iPads and iPhones Safari draws a date field as a button, wider than its column.
+   Without that look the date would still be centered, and an empty field would shrink. */
+input:is([type=date],[type=datetime-local]){-webkit-appearance:none;appearance:none}
+input::-webkit-date-and-time-value{min-height:1lh;text-align:left}
 textarea{width:100%;font:14px/1.55 monospace;min-height:360px}
 .scroll{overflow:auto}
 table{width:100%;font-size:14px;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
