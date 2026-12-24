@@ -11,6 +11,8 @@ purchasing.cjs, shipping.cjs, budgets.cjs    Records read from the other apps
 outbox.cjs            Records shared with the other apps
 accounts.cjs          Sign-in and roles
 backups.cjs           Backup and restore
+apps.cjs, apps.js     Links to the other apps and the state of each connection
+demo.cjs              The sample shop, from scripts/docs/sample-desk.cjs
 *.ps1, *.cmd          Windows setup, monitor, tray icon and uninstall
 docs/                 These guides
 ```

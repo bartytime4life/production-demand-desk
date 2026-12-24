@@ -1,10 +1,10 @@
-if(require.main===module&&process.env.DESK_LOG)require("./log.cjs")(process.env.DESK_LOG);
+if(require.main===module&&process.env.DESK_LOG&&!process.argv.includes("--demo"))require("./log.cjs")(process.env.DESK_LOG);
 const http=require("node:http");
 const {DatabaseSync}=require("node:sqlite");
 const fs=require("node:fs");
 const path=require("node:path");
 const Ops=require("./core/operations.js");
-const assets=["qwen.js","qwen.css","index.html","planning.html","planning.js","profiles.js","operations.html","help.html","desk.js","permissions.js","people.js","desk.css","core/operations.js","core/plan.js","core/level.js","core/calendar.js","core/time.js"];
+const assets=["qwen.js","qwen.css","index.html","planning.html","planning.js","profiles.js","operations.html","help.html","desk.js","permissions.js","people.js","apps.js","desk.css","core/operations.js","core/plan.js","core/level.js","core/calendar.js","core/time.js"];
 
 function start(file,port,token,options={}){
   const db=new DatabaseSync(file);
@@ -35,6 +35,12 @@ function start(file,port,token,options={}){
       });
     }catch(e){console.error("Could not update desk "+id+": "+e.message)}
   }
+  if(options.sample&&!db.prepare("SELECT 1 FROM desk").get())accounts.transaction(()=>{
+    const {id,steps}=options.sample,last=steps.at(-1).after;
+    db.prepare("INSERT INTO business VALUES (?,?)").run(id,last.config.name);
+    db.prepare("INSERT INTO desk VALUES (?,?,?)").run(id,steps.length,JSON.stringify(last));
+    for(const {action,before,after} of steps)recordDesk({id:null,name:"Sample data"},id,action,before,after);
+  });
   outbox.attempt();
   const clients=new Set();
   const notify=()=>{for(const c of clients)c.write("data: sync\n\n")};
@@ -95,6 +101,8 @@ function start(file,port,token,options={}){
   const sharing=require("./sharing.cjs").startSharing({...options,db,state,connectors,notify,held:paused});
   contract=require("./contract.cjs").startContract({db,root:options.dataRoot,file,idle:sharing.idle,
     before:outbox.attempt,after(){backups.catchUp();notify()}});
+  const apps=require("./apps.cjs"),links=apps.addresses(options.env);
+  for(const {problem} of links)if(problem)console.error(problem);
   // The Windows tray and monitor run without a person, so they use a key only this Windows account can read.
   const trayPaths=["/api/sharing","/api/permissions","/api/permissions/ack","/api/backups","/api/export"];
   const cookie=token=>"desk_session="+token+"; HttpOnly; SameSite=Strict; Path=/"+(token?"":"; Max-Age=0");
@@ -117,7 +125,7 @@ function start(file,port,token,options={}){
     if(route.startsWith("/api/")&&!actor&&!openRoutes.includes(route))return reply(401,"Sign in to use the desk");
     try{
       if(req.method==="GET"){
-        if(req.url==="/api/session")return reply(200,{desk:true,required:accounts.required(),user:person});
+        if(req.url==="/api/session")return reply(200,{desk:true,required:accounts.required(),user:person,...(options.sample&&{sample:true})});
         if(req.url==="/api/accounts")return can("site_admin")?reply(200,accounts.list()):reply(403,"Only a site admin can see the list of people.");
         if(route==="/api/changes"){
           const q=new URL(req.url,"http://"+host).searchParams;
@@ -134,6 +142,9 @@ function start(file,port,token,options={}){
           return res.end(text);
         }
         if(req.url==="/api/purchasing")return reply(200,purchasing.status());
+        // The sample is not connected to anything, and the links would open real records.
+        if(req.url==="/api/apps")return reply(200,options.sample?{sample:true,apps:[]}:{apps:await apps.list(links,apps.connections({root:!!options.dataRoot,pos:!!token,
+          outbox:outbox.status(""),purchasing:purchasing.status(),budget:state().some(r=>r.data.ledgerBudget)}))});
         if(req.url==="/api/budgets")return reply(200,budgets.status());
         if(req.url==="/api/shipping")return reply(200,shipping.status());
         if(route==="/api/outbox")return reply(200,outbox.status(new URL(req.url,"http://"+host).searchParams.get("desk")??""));
@@ -265,7 +276,7 @@ function start(file,port,token,options={}){
     closeStreams:()=>{for(const client of clients)client.end()}
   })(server);
   server.listen(port,"127.0.0.1",()=>{
-    if(require.main===module)require("./central-backup.cjs")();
+    if(require.main===module&&!options.sample)require("./central-backup.cjs")();
     console.log("Production Demand Desk http://127.0.0.1:"+server.address().port);
     // Only after the port is ours, so a second copy cannot replace the running server's key.
     if(options.keyFile)try{fs.writeFileSync(options.keyFile,accounts.key,{mode:0o600})}
@@ -286,8 +297,10 @@ start.keyFile=env=>{
   const folder=env.DESK_LOG?path.dirname(env.DESK_LOG):env.LOCALAPPDATA&&path.join(env.LOCALAPPDATA,"ProductionDemandDesk");
   return folder&&fs.existsSync(folder)?path.join(folder,"desk.key"):undefined;
 };
-const placed=require.main===module&&start.paths(process.env);
-if(require.main===module) start(placed.db,Number(process.env.PORT||4387),process.env.DESK_POS_TOKEN,
+const demo=require.main===module&&process.argv.includes("--demo");
+const placed=require.main===module&&!demo&&start.paths(process.env);
+if(demo)require("./demo.cjs").run(start,{open:process.argv.includes("--open")});
+else if(require.main===module) start(placed.db,Number(process.env.PORT||4387),process.env.DESK_POS_TOKEN,
   {directory:process.env.DESK_FEED_DIR||path.join(__dirname,"feeds"),provision:true,
     backups:placed.backups,root:process.env.DESK_DATA_ROOT,dataRoot:process.env.DESK_DATA_ROOT,keyFile:start.keyFile(process.env),
     env:{...process.env,DESK_GOOGLE_DRIVE_DIR:process.env.DESK_GOOGLE_DRIVE_DIR||

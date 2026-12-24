@@ -40,6 +40,16 @@ The desk plans production. Each of the other apps does its own part, and they sh
 | [Operations](https://github.com/bartytime4life/Operations) | Nothing. It only checks the shared files | Sales and requirements to compare with the other apps |
 | [Workflow](https://github.com/bartytime4life/Workflow) | Reads the shared files without changing the plan | Shared records for team tasks |
 
+These apps belong to the suite but share nothing with the desk directly. Each keeps its own records.
+
+| App | How it fits |
+| --- | --- |
+| [Maintenance](https://github.com/bartytime4life/Maintenance) | Machines and repairs. It can send the desk's planner a task through Workflow, and link a work order to a `DS-` number. When a machine is down, change its hours in **Shift calendar** yourself |
+| [Compliance & Safety](https://github.com/bartytime4life/compliance-safety) | Inspections and incidents. Its tasks go to Workflow |
+| [Continuing Education & Training](https://github.com/bartytime4life/Continuing-Education-Training) | Courses and renewals |
+| [Payroll](https://github.com/bartytime4life/Payroll) | Hours and pay. The desk's labor rates are planning estimates and are not read from it |
+| [Employee Portal](https://github.com/bartytime4life/Employee-portal) | News, forms and questions |
+
 [Central Storage Backup](https://github.com/bartytime4life/Business-Central-storage-Backup) handles installation and archives separately from this order flow. Use the [handoff checklist](handoff.md#verify-a-suite-handoff) to verify each connection.
 
 To connect them, set up the desk in this order. Sales has [a guide to the other apps' settings](https://github.com/bartytime4life/Sales/blob/main/docs/companions.md).
@@ -52,10 +62,17 @@ To connect them, set up the desk in this order. Sales has [a guide to the other 
 
 ### Check that it works
 
+- **Business apps**, at the top of the desk, shows a check mark for each connection that is ready on the desk's side. It cannot see the other app's settings.
 - **Settings → Export files** in the desk shows that publishing is on and has no problem.
 - **Purchasing** in the desk says that it uses Purchasing Manager.
 - A test order sent from Sales appears in **Sales & POS** with its order number.
 - Operations lists the desk's records.
+
+## Open the other apps
+
+Choose **Business apps** at the top of the desk. It lists every app, says which ones are running on this computer and shows what a connection still needs.
+
+An app is expected at its usual address, such as `http://127.0.0.1:4360` for Sales. If one is somewhere else, save its address as a Windows user variable and choose **Restart desk**. See [the variables](administration.md#settings-outside-the-desk).
 
 ## Prepare the shared data folder
 

@@ -65,9 +65,11 @@ Forecasts and sales are broken down into parts. Stock and open orders are taken 
 
 For the Windows desktop installation, use a local folder and an internet connection for missing dependencies. [Already running the desk?](docs/handoff.md) Verify the active database and backup first.
 
+**Just looking?** Download and extract the desk, then double-click `Demo.cmd`. It opens [a sample bike shop](docs/install.md#try-the-sample-shop) and keeps nothing.
+
 1. [Download the desk](https://github.com/bartytime4life/production-demand-desk/archive/refs/heads/main.zip) and extract it to a folder you will keep.
 2. Double-click `setup.cmd`.
-3. Choose **Create bicycle example** to look around, or **Create desk** to plan [your first product](docs/user-guide.md#set-up-your-first-product).
+3. Choose **Create bicycle example** for a small practice desk, or **Create desk** to plan [your first product](docs/user-guide.md#set-up-your-first-product).
 
 ![Install, update and uninstall](docs/img/lifecycle.svg)
 
@@ -81,7 +83,7 @@ The desk works alone. It also shares records with six other apps, so an order en
 
 ![How the apps share records](docs/img/suite.svg)
 
-[Download the Business Suite setup script](https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest/download/BusinessSuiteSetup.ps1), then right-click it and choose **Run with PowerShell** to install every app together. Then [connect them](docs/connect-apps.md). If you already use the desk on this PC, [read this first](docs/install.md#business-suite).
+[Download the Business Suite setup script](https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest/download/BusinessSuiteSetup.ps1), then right-click it and choose **Run with PowerShell** to install every app together. Then [connect them](docs/connect-apps.md). **Business apps**, at the top of the desk, opens each one and shows what a connection still needs. If you already use the desk on this PC, [read this first](docs/install.md#business-suite).
 
 <a id="orders-from-sales"></a>
 **Coming from Sales?** Read [Orders from Sales](docs/connect-apps.md#orders-from-sales).

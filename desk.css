@@ -5,13 +5,23 @@
 #permissionBanner:not([hidden]){background:#fff0d9;color:#773d0d;padding:10px 4%;overflow-wrap:anywhere}
 #permissionBanner span,#permissionSettings p{flex:1 1 320px}
 #permissionDialog{width:min(1180px,96vw);max-height:90vh;border:0;border-radius:14px;color:inherit;padding:0 20px 20px;overflow-wrap:anywhere}
-#permissionDialog::backdrop{background:#0a2426aa}
+#apps{color:#183736}
+#sample{background:#fff0d9;color:#773d0d;padding:8px 4%;font-size:14px;font-weight:600}
+#appsDialog{width:min(860px,96vw);max-height:90vh;border:0;border-radius:14px;color:inherit;padding:0 20px 20px}
+#appsDialog::backdrop,#permissionDialog::backdrop{background:#0a2426aa}
 .permissionTop{position:sticky;top:0;background:white;justify-content:space-between;padding:16px 0;border-bottom:1px solid #dde4da}
 .permissionTop h2{margin:0}
 #permissionDialog table{white-space:normal;min-width:820px;text-align:left}
 #permissionDialog td,#permissionDialog th{text-align:left;vertical-align:top}
 #permissionDialog td:last-child{max-width:280px}
 #activeAlerts,#historyFilters,#historyPages{margin:16px 0}
+#appsList h3{font-size:15px;margin:22px 0 8px}
+.appTiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.appTile{border:1px solid #dde4da;border-radius:12px;padding:14px;display:grid;gap:4px;align-content:start;overflow-wrap:anywhere}
+.appTile a{color:#12634d;font-size:15px;font-weight:600}
+.appTile p{margin:0;font-size:14px}
+.appTile .on{color:#12634d;font-weight:600}
+.appTile .off{color:#854011}
 .permissionIssue{border-left:4px solid #b35416;background:#fff4e3;padding:14px;margin:12px 0}
 .permissionIssue small{display:block;margin:6px 0}
 .supplierPath{overflow-wrap:anywhere;font-family:monospace}

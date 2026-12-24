@@ -62,7 +62,7 @@ Keep these until you are sure you will never need the records:
 
 - `Central Storage Backups` in your user folder, which holds every archive.
 - `.sales` and `.workflow` in your user folder, which hold Sales and Workflow data. An older Sales folder has a longer name that ends in `-sales`.
-- `.maintenance-desk` and `Business Suite Data\Safety` and `Business Suite Data\Training` in your user folder. Check any custom home folders before retiring the PC.
+- `.maintenance-desk` and `Business Suite Data\Safety`, `Business Suite Data\Training` and `Business Suite Data\Payroll` in your user folder. Check any custom home folders before retiring the PC.
 - The shared data folder, if you set one up.
 
 Confirm the Start menu folder and both scheduled tasks are gone. Verify that the saved archive and data folders are still readable. This removes the applications while retaining records. See the [Windows Sandbox test](suite-validation.md) for what was verified.

@@ -58,10 +58,10 @@ const save = (name, svg) => { mkdirSync(out, {recursive: true}); writeFileSync(p
   s += arrow("M364 176C300 200 260 240 216 288", true) + note(290, 262, "Prices", "start") + arrow("M150 290C190 238 260 184 360 160", true) + note(150, 262, "Customers, budget", "end");
   s += note(804, 278, "Read the files the other apps share");
   s += app(40, 396, "Compliance & Safety", "Safety records and activity");
-  s += app(364, 396, "Training", "Courses and renewals");
+  s += app(364, 396, "Training and Payroll", "Courses, hours and pay");
   s += app(688, 396, "Maintenance", "Equipment and work orders");
   s += box(40, 502, 880, 62, {fill: mint}) + text(60, 528, "Central Storage Backup", {size: 15, weight: 700, fill: ink}) +
-    text(60, 549, "Ten business apps. Scheduled update checks every 15 minutes and a daily backup at 9 AM.");
+    text(60, 549, "Eleven business apps. Scheduled update checks every 15 minutes and a daily backup at 9 AM.");
   save("suite.svg", page(960, 588, "One suite, each app with its own job", "The desk works alone. Connected, the apps share records instead of retyping them", s,
     "Sales sends orders to the desk. The desk sends parts to buy to Purchasing Manager and gets stock and costs. It sends sales to Shipping and Receiving and gets shipments and returns. It sends prices to Ledger and gets customers and a budget. Operations and Workflow read the files the other apps share. Central Storage Backup installs, updates and backs up every app."));
 }

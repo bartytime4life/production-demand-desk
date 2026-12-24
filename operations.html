@@ -5,7 +5,8 @@
 <title>Operations · Production Demand Desk</title>
 <script defer src="/qwen.js"></script>
 <link rel="stylesheet" href="desk.css">
-<header><strong>Production Demand Desk</strong><a href="index.html">Profiles</a><a href="planning.html" id="planner">Weekly planner ↗</a><a href="help.html" id="help" target="_blank">Help</a><button id="accessHistory" hidden>Drive alerts</button><span id="connection"></span><button id="account" hidden></button></header>
+<header><strong>Production Demand Desk</strong><a href="index.html">Profiles</a><a href="planning.html" id="planner">Weekly planner ↗</a><a href="help.html" id="help" target="_blank">Help</a><button id="apps" aria-haspopup="dialog" hidden>Business apps</button><button id="accessHistory" hidden>Drive alerts</button><span id="connection"></span><button id="account" hidden></button></header>
+<div id="sample" role="note" hidden>Sample data. This shop is made up, and your changes are gone when the sample stops.</div>
 <div id="permissionBanner" role="alert" hidden></div>
 <dialog id="permissionDialog" aria-labelledby="permissionHeading">
   <div class="permissionTop"><h2 id="permissionHeading">Drive alerts &amp; history</h2><button id="closePermissions">Close</button></div>
@@ -15,6 +16,10 @@
   <div id="historyFilters"></div>
   <div id="historyList"></div>
   <div id="historyPages"></div>
+</dialog>
+<dialog id="appsDialog" aria-labelledby="appsHeading">
+  <div class="permissionTop"><h2 id="appsHeading">Business apps</h2><button id="closeApps">Close</button></div>
+  <div id="appsList"></div>
 </dialog>
 <dialog id="signIn" aria-labelledby="signInTitle"><h2 id="signInTitle">Sign in</h2><div id="signInForm"></div><p id="signInError" role="alert"></p><small>Forgotten passwords can be reset by a site admin, or on the desk's computer. <a style="color:#12634d" href="help.html#people" target="_blank">See how</a>.</small></dialog>
 <div class="layout">
@@ -36,4 +41,5 @@
 <script src="people.js"></script>
 <script src="desk.js"></script>
 <script src="permissions.js"></script>
+<script src="apps.js"></script>
 </html>

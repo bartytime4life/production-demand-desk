@@ -47,6 +47,8 @@ function showAccount(){
 async function startSession(){
   if(!online)return;
   session=await answer(await fetch("/api/session"));
+  $("sample").hidden=!session.sample;
+  $("apps").hidden=!!session.sample;
   if(signedOut())askToSignIn();else showAccount();
 }
 function people(){

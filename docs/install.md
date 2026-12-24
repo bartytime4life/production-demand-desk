@@ -7,7 +7,7 @@ There are two ways to get the desk. Choose the first if you only want the desk, 
 | | The desk alone | Business Suite |
 | --- | --- | --- |
 | You run | `setup.cmd` in this folder | [BusinessSuiteSetup.ps1](https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest/download/BusinessSuiteSetup.ps1) |
-| You get | The desk and Central Storage Backup | Central Storage Backup and ten business apps |
+| You get | The desk and Central Storage Backup | Central Storage Backup and eleven business apps |
 | Updates | When you run setup again | Checked at sign-in and every 15 minutes |
 | Needs | Windows and internet for the first setup | Windows and internet |
 
@@ -63,9 +63,15 @@ Setup allows its own scripts to run without changing the Windows script policy. 
 | Private Python for the backup app, if needed | `%LOCALAPPDATA%\Business Central Storage Backup\Runtime` |
 | Daily backup task | **Central Storage Backup** in Task Scheduler |
 
+## Try the sample shop
+
+Double-click `Demo.cmd`, or run `node server.cjs --demo` with Node.js 24. It opens Smoky Hill Cycles, a made-up bike shop in the middle of a busy season, at `http://127.0.0.1:4386`.
+
+It runs beside your own desk and never reads or changes your records. What you enter is gone when you close its window.
+
 ## Business Suite
 
-[Business Suite](https://github.com/bartytime4life/Business-Central-storage-Backup) installs the desk, Purchasing Manager, Shipping & Receiving, Ledger (Accounting), Sales, Operations, Workflow, Compliance & Safety, Continuing Education & Training, Maintenance and Central Storage Backup.
+[Business Suite](https://github.com/bartytime4life/Business-Central-storage-Backup) installs the desk, Purchasing Manager, Shipping & Receiving, Ledger (Accounting), Sales, Operations, Workflow, Compliance & Safety, Continuing Education & Training, Maintenance, Payroll and Central Storage Backup.
 
 1. Save open edits. If you already use any of these apps, run each one's own setup first.
 2. Download [BusinessSuiteSetup.ps1](https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest/download/BusinessSuiteSetup.ps1), then right-click it and choose **Run with PowerShell**.
