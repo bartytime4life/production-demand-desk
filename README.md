@@ -1,12 +1,19 @@
 <p align="center"><img src="docs/img/hero.png" alt="Production Demand Desk. Know what to build and buy next." width="100%"></p>
 
-# Production Demand Desk
+<p align="center">
+  <a href="https://github.com/bartytime4life/production-demand-desk/actions/workflows/ci.yml"><img src="https://github.com/bartytime4life/production-demand-desk/actions/workflows/ci.yml/badge.svg?branch=main" alt="Automated checks on main"></a>
+  <a href="docs/compare.html"><img src="https://img.shields.io/badge/interactive_demo-offline-07685c" alt="Offline interactive sample"></a>
+  <a href="docs/buyer-brief.pdf"><img src="https://img.shields.io/badge/customer_brief-PDF-225675" alt="Printable customer brief"></a>
+</p>
 
-[![Tests](https://github.com/bartytime4life/production-demand-desk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bartytime4life/production-demand-desk/actions/workflows/ci.yml)
+# Production Demand Desk
 
 **Can we promise this order with the parts and shifts we have?** Production Demand Desk gives small manufacturers a weekly build schedule, a dated buying list and a way to see which delivery promises depend on new purchases.
 
 **[Open the wiki](https://github.com/bartytime4life/production-demand-desk/wiki)** · [Try the sample plan](docs/pilot.md) · [Install](docs/install.md) · [Connect the suite](docs/connect-apps.md) · [Get help](docs/troubleshooting.md) · [Uninstall](docs/uninstall.md)
+
+<p><b><a href="docs/compare.html">Compare two production plans</a></b> · <a href="docs/buyer-brief.pdf">Printable brief (PDF)</a><br>
+Switch between confirmed supply and proposed purchases to see which bikes fit. Choose <b>Download raw file</b> on GitHub, then open the saved HTML in your browser. The sample works offline.</p>
 
 ## The buying decision
 
@@ -14,7 +21,7 @@ At Smoky Hill Cycles, a fictional shop, the plan calls for **514 bikes**. Stock 
 
 ![250 bikes fit with confirmed supply. All 514 fit if 43 proposed purchases arrive on time.](docs/img/supply.svg)
 
-[Compare both plans](docs/pilot.md) or open `docs/compare.html` after downloading the repo. Switch supply rules, inspect each due week and print a buyer’s briefing. The comparison uses the actual scheduler with sample data. It places no orders.
+[Follow the buyer’s walkthrough](docs/pilot.md) to inspect each due week and print a planning summary. The comparison uses the actual scheduler with sample data. It places no orders.
 
 ## What it does for you
 
