@@ -116,7 +116,8 @@ const path=require("node:path");
     await fakeConnection("connect");
     await fakeConnection("disconnect");
     await click("Review alerts");
-    await page.locator(".permissionIssue").filter({hasText:"All profiles"}).getByRole("button",{name:"Acknowledge"}).click();
+    // A poll while West was on Google Drive may have left an alert for that drive too.
+    await page.locator(".permissionIssue").filter({hasText:"OneDrive disconnected"}).getByRole("button",{name:"Acknowledge"}).click();
     await page.locator("#activeAlerts").getByText(/^Acknowledged/).waitFor();
     await page.getByLabel("Events",{exact:true}).selectOption("1");
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
