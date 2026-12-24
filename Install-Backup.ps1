@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 if ($env:CENTRAL_BACKUP_ON_START -eq '0' -or $env:CI -eq 'true') { return }
 if (!$StartBackup) { & (Join-Path $PSScriptRoot 'Ensure-Dependencies.ps1') }
 $app = 'Production-demand-desk'
-$hash = 'cbe4a50a8841731ef672153f612cabe3856fd09ad3152955f2300925be3392da'
+$hash = '5c61291169055ca2c446c3f8d380cbb9d01998840d64a17279ce9839bf4ffdbe'
 $taskName = 'Central Storage Backup'
 $parent = Split-Path -Parent $PSScriptRoot
 $account = [Security.Principal.WindowsIdentity]::GetCurrent()
