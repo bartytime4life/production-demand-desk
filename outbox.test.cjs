@@ -67,6 +67,29 @@ test("a sale's status and date follow what happens to it",()=>{
   d=Ops.change(d,{type:"cancelSale",source:"Shop",id:"a",qty:6,reason:"Off"});
   assert.deepEqual([signal().qty,signal().status],[10,"cancelled"]);
 });
+test("sales and forecasts say what still has to be built, and when",()=>{
+  const plan=[sale("a"),sale("b",{qty:5}),sale("c",{week:3,qty:1})];
+  const set=(d,change)=>Ops.change(d,{type:"config",config:{...d.config,...change}});
+  const item=(d,change)=>set(d,{items:d.config.items.map(i=>i.name==="Kit"?{...i,...change}:i)});
+  const product=(d,change)=>set(d,{products:d.config.products.map(p=>({...p,...change}))});
+  const builds=d=>Object.fromEntries(of(records(d),"demand_signal").filter(r=>r.builds)
+    .map(r=>[r.id,r.builds.map(b=>[b.qty,b.start_date?.slice(5)??null,b.finish_date?.slice(5)??null])]));
+  const d=make(...plan),run=n=>[n,"01-18","01-25"];
+  // The Week 3 sale is late, because its tubes cannot arrive before Week 2.
+  assert.deepEqual(builds(d),{"DS-0002":[run(10)],"DS-0003":[run(5)],"DS-0004":[run(1)]});
+  // Kits on the shelf go to the earliest sale first, but the safety stock stays.
+  const stocked=Ops.change(d,{type:"adjust",item:"Kit",qty:6,location:"Main",direction:"in",reason:"Count"});
+  assert.deepEqual(builds(stocked),{"DS-0002":[run(5)],"DS-0003":[run(5)]});
+  assert.deepEqual(builds(item(stocked,{safety:4})),{"DS-0002":[run(9)],"DS-0003":[run(5)]});
+  // Units without room in the plan, or on engineering hold, have no dates.
+  assert.deepEqual(builds(set(d,{capacity:{Shop:60}})),
+    {"DS-0002":[run(5),[5,null,null]],"DS-0003":[[5,null,null]],"DS-0004":[run(1)]});
+  assert.deepEqual(builds(product(d,{strategy:"ETO"}))["DS-0002"],[[10,null,null]]);
+  // A forecast is built only for what booked sales leave open.
+  assert.deepEqual(builds(product(d,{strategy:"MTS",forecast:[0,0,0,20]}))["DS-0001"],[run(5)]);
+  assert.deepEqual(builds(Ops.change(Ops.create({...config,stocked:false}),sale("a"))),{});
+  assert.deepEqual(builds(Ops.change(stocked,{type:"adjust",item:"Kit",qty:10,location:"Main",direction:"in",reason:"Built"})),{});
+});
 test("a forecast lapses once its week has passed",()=>{
   let d=make();
   d=Ops.change(d,{type:"config",config:Ops.resize(d.config,8)});
