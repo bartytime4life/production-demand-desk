@@ -7,7 +7,7 @@ const example=path.join(__dirname,"docs/alignment/site.example.json");
 
 test("each app opens at its usual port or the address in its setting",()=>{
   const usual=apps.addresses({});
-  assert.deepEqual(usual.map(a=>new URL(a.url).port),["4360","4320","4340","8766","4350","4370","4388","4410","4400","4420","4430"]);
+  assert.deepEqual(usual.map(a=>new URL(a.url).port),["4360","4320","4340","8766","4350","4370","4388","4410","4400","4420","4430","4440"]);
   const found=Object.fromEntries(apps.addresses({DESK_SALES_URL:"https://sales.example.test",DESK_LEDGER_URL:"http://127.0.0.1:8765",
     DESK_WORKFLOW_URL:"http://elsewhere.test",DESK_SAFETY_URL:"https://safety.example.test/",DESK_PORTAL_URL:"javascript:alert(1)"}).map(a=>[a.app,a]));
   assert.equal(found.sales.url,"https://sales.example.test");

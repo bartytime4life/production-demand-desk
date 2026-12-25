@@ -39,6 +39,7 @@ The desk plans production. Each of the other apps does its own part, and they sh
 | [Ledger](https://github.com/bartytime4life/Accounting) | The customer list and a [purchasing budget](#budget-from-ledger) | Agreed prices, for invoices |
 | [Operations](https://github.com/bartytime4life/Operations) | Nothing. It only checks the shared files | Sales and requirements to compare with the other apps |
 | [Workflow](https://github.com/bartytime4life/Workflow) | Reads the shared files without changing the plan | Shared records for team tasks |
+| [Product Support](https://github.com/bartytime4life/product-line-customer-support-) | Nothing. It only reads the shared files | Orders to show beside a customer's case |
 
 These apps belong to the suite but share nothing with the desk directly. Each keeps its own records.
 

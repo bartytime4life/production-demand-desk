@@ -95,7 +95,7 @@ Save these as Windows user variables, then choose **Restart desk** from the tray
 | `DESK_SALES_URL` and so on | Where **Business apps** opens another app. Use an HTTPS address, or one on this computer, with no slash at the end | The app's usual port on this computer |
 | `CENTRAL_BACKUP_ON_START` | `0` stops the desk from asking for a central backup when it starts | Asks at each start |
 
-The other address variables are `DESK_PURCHASING_URL`, `DESK_SHIPPING_URL`, `DESK_LEDGER_URL`, `DESK_OPERATIONS_URL`, `DESK_WORKFLOW_URL`, `DESK_MAINTENANCE_URL`, `DESK_SAFETY_URL`, `DESK_TRAINING_URL`, `DESK_PAYROLL_URL` and `DESK_PORTAL_URL`. They are links only. The desk sends nothing there.
+The other address variables are `DESK_PURCHASING_URL`, `DESK_SHIPPING_URL`, `DESK_LEDGER_URL`, `DESK_OPERATIONS_URL`, `DESK_WORKFLOW_URL`, `DESK_MAINTENANCE_URL`, `DESK_SAFETY_URL`, `DESK_TRAINING_URL`, `DESK_PAYROLL_URL`, `DESK_PORTAL_URL` and `DESK_SUPPORT_URL`. They are links only. The desk sends nothing there.
 
 The [sample shop](install.md#try-the-sample-shop) ignores all of these. It opens at port 4386, or the one in `DEMO_PORT`.
 

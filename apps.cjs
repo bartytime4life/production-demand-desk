@@ -12,7 +12,8 @@ const known=[
   ["safety","Compliance & Safety",4410,"Inspections and what is due"],
   ["training","Continuing Education & Training",4400,"Courses and renewals"],
   ["payroll","Payroll",4420,"Hours and pay"],
-  ["portal","Employee Portal",4430,"News, forms and questions"]
+  ["portal","Employee Portal",4430,"News, forms and questions"],
+  ["support","Product Support",4440,"Warranties and customer cases"]
 ];
 const local=/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/;
 
@@ -54,7 +55,8 @@ function connections({root,pos,outbox,purchasing,budget}){
     shipping:on?share(true,"Sales to ship are shared."):share(false,files),
     ledger:on?share(true,budget?"Prices are shared. The budget comes from here.":"Prices are shared for invoices."):share(false,files),
     operations:on?share(true,"Reads the desk's shared records."):share(false,files),
-    workflow:on?share(true,"Reads the desk's shared records."):share(false,files)
+    workflow:on?share(true,"Reads the desk's shared records."):share(false,files),
+    support:on?share(true,"Shows the order behind a case."):share(false,files)
   };
 }
 module.exports={addresses,running,list,connections};
