@@ -29,7 +29,7 @@ const path=require("node:path");
     const suite=page.getByRole("dialog",{name:"Business apps"});
     await suite.getByText("Turn on export files in Settings.").first().waitFor();
     assert.equal(await suite.getByRole("link",{name:/^Maintenance/}).getAttribute("href"),"http://127.0.0.1:4388");
-    assert.equal(await suite.locator(".appTile").count(),11);
+    assert.equal(await suite.locator(".appTile").count(),12);
     await suite.getByRole("button",{name:"Close"}).click();
     await click("Create bicycle example");
     await click("Settings");
